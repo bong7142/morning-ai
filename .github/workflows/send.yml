@@ -1,0 +1,39 @@
+name: 카톡 보내기
+on:
+  push: # 새 소식이 올라오면 바로 보낸다
+    branches: [main]
+    paths: ["data/news/*.json"]
+  schedule: # 오전 8시 10분까지 소식이 없으면 안내한다 (UTC 23:10 = 한국 08:10)
+    - cron: "10 23 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 무엇을 할까요
+        type: choice
+        options: [test, cards]
+permissions:
+  contents: write
+concurrency:
+  group: send
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: 보내기
+        env:
+          KAKAO: ${{ secrets.KAKAO }}
+          MODE: ${{ github.event_name == 'push' && 'cards' || github.event_name == 'schedule' && 'check' || inputs.mode }}
+        run: python3 tools/send.py "$MODE"
+      - name: 보낸 기록 남기기
+        if: always()
+        run: |
+          git add data/sent.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "보낸 기록"
+          git pull --rebase origin main
+          git push origin HEAD:main
