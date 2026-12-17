@@ -80,6 +80,7 @@ def start(today):
     found = load(folder / "후보.json", {})
     history = load(HISTORY, {})
     print(f"\n오늘: {today}  폴더: {folder}  {'[연습: 올리지 않음]' if practice else ''}")
+    print("시간은 20분까지 써도 됩니다. 새 공모전은 실을 것이 5개가 될 때까지, 후보를 10개쯤 확인하세요. 검색에서 찾은 주최 측 공고는 WebFetch로 직접 열어 마감일을 확인하세요.")
     print("열리지 않은 출처:", found["실패"])
     print("\n== 최근 3일에 이미 실은 뉴스 (다시 싣지 않기) ==")
     for i in range(1, 4):
