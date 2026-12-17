@@ -2,7 +2,7 @@ name: 카톡 보내기
 on:
   push: # 새 소식이 올라오면 바로 보낸다
     branches: [main]
-    paths: ["data/news/*.json"]
+    paths: ["data/news/*.json", "data/connection-test.txt"]
   schedule: # 오전 8시 10분까지 소식이 없으면 안내한다 (UTC 23:10 = 한국 08:10)
     - cron: "10 23 * * *"
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
       - name: 보내기
         env:
           KAKAO: ${{ secrets.KAKAO }}
-          MODE: ${{ github.event_name == 'push' && 'cards' || github.event_name == 'schedule' && 'check' || inputs.mode }}
+          MODE: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[연결 시험]') && 'test' || 'cards') || github.event_name == 'schedule' && 'check' || inputs.mode }}
         run: python3 tools/send.py "$MODE"
       - name: 보낸 기록 남기기
         if: always()
